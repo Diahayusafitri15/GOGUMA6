@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard - GOGUMA</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    :root{
+      --pink:#ff66a3; --blue1:#007bff; --blue2:#00bfff;
+      --bg:#f8f9fc; --white:#fff; --muted:#777;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Poppins",sans-serif;background:var(--bg)}
+    .sidebar{
+      width:250px;height:100vh;position:fixed;left:0;top:0;
+      background:linear-gradient(180deg,var(--blue1),var(--blue2));
+      color:white;padding:22px 0;display:flex;flex-direction:column;justify-content:space-between;
+      box-shadow:3px 0 16px rgba(0,0,0,0.12)
+    }
+    .sidebar h2{text-align:center;margin:0 12px 10px;font-size:20px;letter-spacing:1px}
+    .sidebar ul{list-style:none;padding:0;margin:0}
+    .sidebar ul li{padding:12px 20px;display:flex;gap:12px;align-items:center}
+    .sidebar ul li:hover,.sidebar ul li.active{background:rgba(255,255,255,0.14);cursor:pointer}
+    .sidebar a{color:white;text-decoration:none;display:block;width:100%}
+    .logout{padding:12px 20px;text-align:center;background:rgba(255,255,255,0.12);margin:0 12px;border-radius:8px;cursor:pointer}
+    .content{margin-left:250px;padding:28px}
+    h1{color:#222;margin:0 0 14px}
+    .info-cards{display:flex;gap:18px;flex-wrap:wrap}
+    .card{background:var(--white);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.06);flex:1;min-width:200px;text-align:center}
+    .card i{font-size:28px;color:var(--blue1);margin-bottom:8px}
+    .card h3{margin:8px 0;color:#222}
+    .card p{font-weight:800;font-size:1.05rem;color:#333}
+    table{width:100%;border-collapse:collapse;margin-top:22px;background:var(--white);border-radius:10px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,0.06)}
+    th,td{padding:12px 10px;text-align:center;border-bottom:1px solid #f1f1f1}
+    th{background:var(--blue1);color:white;font-weight:700}
+    tr:hover{background:#fafafa}
+    .controls{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+    .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer;font-weight:700}
+    .btn-danger{background:#ff4d6d;color:white}
+    .btn-secondary{background:#f1f1f1}
+    @media(max-width:900px){ .sidebar{position:static;width:100%;height:auto} .content{margin-left:0;padding:18px} .info-cards{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div>
+      <h2>Admin GOGUMA</h2>
+      <ul>
+        <li class="active"><i class="fa-solid fa-house"></i> <a href="admin.html">Dashboard</a></li>
+        <li><i class="fa-solid fa-cart-shopping"></i> <a href="products.html">Toko</a></li>
+        <li><i class="fa-solid fa-box"></i> <a href="#">Laporan</a></li>
+      </ul>
+    </div>
+    <div style="padding:14px">
+      <div class="logout" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket"></i> Logout</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <h1>Selamat Datang, Admin</h1>
+
+    <div class="info-cards">
+      <div class="card">
+        <i class="fa-solid fa-cart-plus"></i>
+        <h3>Total Penjualan</h3>
+        <p id="total-penjualan">Rp 0</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <h3>Total Produk Terjual</h3>
+        <p id="total-produk">0 Item</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-users"></i>
+        <h3>Jumlah Pelanggan</h3>
+        <p id="total-pelanggan">0</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-secondary" onclick="downloadCSV()">Export CSV</button>
+      <button class="btn btn-danger" onclick="hapusSemuaData()">Hapus Semua Data</button>
+    </div>
+
+    <table aria-live="polite">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Produk</th>
+          <th>Harga</th>
+          <th>Nama</th>
+          <th>Alamat</th>
+          <th>Catatan</th>
+          <th>Tanggal</th>
+        </tr>
+      </thead>
+      <tbody id="tabel-pesanan"></tbody>
+    </table>
+  </div>
+
+  <script>
+    // ===== Utility =====
+    function logoutAdmin(){
+      // jika ada kunci loginAdmin/otentikasi lokal
+      localStorage.removeItem('loginAdmin');
+      alert('Anda telah logout (simulasi).');
+      window.location.href = 'login.html';
+    }
+
+    // ===== Load data dari localStorage dan render =====
+    function loadDataAdmin(){
+      const data = JSON.parse(localStorage.getItem('dataAdmin')) || [];
+      const tbody = document.getElementById('tabel-pesanan');
+      tbody.innerHTML = '';
+
+      let totalPenjualan = 0;
+      let produkCount = 0; // total item terjual (jumlah baris)
+      const pelangganSet = new Set();
+
+      data.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx+1}</td>
+          <td>${escapeHtml(row.produk)}</td>
+          <td>Rp ${Number(row.harga).toLocaleString('id-ID')}</td>
+          <td>${escapeHtml(row.nama)}</td>
+          <td style="max-width:200px;word-break:break-word">${escapeHtml(row.alamat)}</td>
+          <td style="max-width:140px;word-break:break-word">${escapeHtml(row.catatan || '')}</td>
+          <td>${escapeHtml(row.tanggal)}</td>
+        `;
+        tbody.appendChild(tr);
+        totalPenjualan += Number(row.harga);
+        produkCount++;
+        pelangganSet.add(row.nama);
+      });
+
+      document.getElementById('total-penjualan').innerText = 'Rp ' + totalPenjualan.toLocaleString('id-ID');
+      document.getElementById('total-produk').innerText = produkCount + ' Item';
+      document.getElementById('total-pelanggan').innerText = pelangganSet.size;
+    }
+
+    // ===== Hapus semua data (konfirmasi) =====
+    function hapusSemuaData(){
+      if(!confirm('Yakin mau menghapus semua data pesanan? Tindakan ini tidak dapat dibatalkan.')) return;
+      localStorage.removeItem('dataAdmin');
+      loadDataAdmin();
+      alert('Semua data pesanan telah dihapus.');
+    }
+
+    // ===== Export CSV sederhana =====
+    function downloadCSV(){
+      const data = JSON.parse(localStorage.getItem('dataAdmin')) || [];
+      if(data.length === 0){ alert('Tidak ada data untuk diexport.'); return; }
+      const header = ['No','Produk','Harga','Nama','Alamat','Catatan','Tanggal'];
+      const rows = data.map((r,i) => [i+1, r.produk, r.harga, r.nama, r.alamat, r.catatan || '', r.tanggal]);
+      const csvContent = [header, ...rows].map(e => e.map(field => `"${String(field).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'data_pesanan_goguma.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // ===== Escape simple HTML to avoid injection in table =====
+    function escapeHtml(text){
+      if(!text && text !== 0) return '';
+      return String(text)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    // ===== Init =====
+    document.addEventListener('DOMContentLoaded', loadDataAdmin);
+  </script>
+</body>
+</html>

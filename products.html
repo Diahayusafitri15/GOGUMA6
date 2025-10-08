@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GOGUMA - Produk Kami</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    /* Simple Pink + Blue Theme (Products) */
+    :root{
+      --pink:#ff66a3;
+      --pink-dark:#e60073;
+      --bg:#ffe6f2;
+      --white:#ffffff;
+      --text:#333;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Poppins", sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .navbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      background: linear-gradient(90deg,var(--pink), #ff4fa3);
+      padding:14px 28px;
+      color:white;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+    .logo{display:flex;align-items:center;font-weight:700}
+    .logo i{margin-right:8px;font-size:1.4rem}
+    .menu{list-style:none;display:flex;gap:18px;margin:0;padding:0}
+    .menu a{color:white;text-decoration:none;font-weight:600}
+    .menu a.active{text-decoration:underline}
+    .search-cart{display:flex;align-items:center;gap:12px}
+    .search-box{display:flex;background:white;border-radius:30px;overflow:hidden}
+    .search-box input{border:0;padding:8px 12px;width:200px;outline:none}
+    .search-box button{border:0;background:none;padding:8px 10px;cursor:pointer;color:var(--pink)}
+    .cart{position:relative;color:white;font-size:1.4rem;cursor:pointer}
+    .cart span{position:absolute;top:-8px;right:-10px;background:white;color:var(--pink);font-size:0.72rem;padding:4px 6px;border-radius:50%}
+    .products{padding:48px 20px;text-align:center}
+    .products h1{color:#d63384;margin-bottom:22px}
+    .product-container{display:flex;justify-content:center;flex-wrap:wrap;gap:24px}
+    .product-card{background:var(--white);width:300px;border-radius:16px;padding:18px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.08);transition:transform .18s}
+    .product-card:hover{transform:scale(1.03)}
+    .product-card img{width:100%;height:170px;object-fit:cover;border-radius:12px}
+    .product-card h3{color:#d63384;margin:12px 0 6px}
+    .product-card p{color:#555;font-size:.95rem}
+    .product-card h4{color:var(--pink-dark);margin:10px 0;font-weight:700}
+    .product-card button{background:var(--pink);color:white;border:0;padding:10px 18px;border-radius:20px;cursor:pointer;font-weight:700}
+    .product-card button:hover{background:var(--pink-dark)}
+    /* Modal */
+    .modal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1200}
+    .modal-content{background:white;margin:70px auto;border-radius:12px;padding:18px;width:92%;max-width:480px;position:relative}
+    .close-btn{position:absolute;right:12px;top:8px;font-size:1.4rem;color:var(--pink);cursor:pointer}
+    .cart-items{max-height:280px;overflow:auto;margin-bottom:12px}
+    .cart-item{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+    .cart-total{text-align:right;font-weight:800;color:#d63384;margin-bottom:12px}
+    .checkout-btn{background:var(--pink);color:white;padding:10px;border-radius:10px;border:0;width:100%;font-weight:700;cursor:pointer}
+    .checkout-btn:hover{background:var(--pink-dark)}
+    footer{background:#000;color:#fff;padding:28px 14px;text-align:center;margin-top:40px}
+    @media (max-width:700px){ .product-card{width:90%} .search-box input{width:120px} .menu{display:none} }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo"><i class="fa-solid fa-cake-candles"></i> GOGUMA</div>
+
+    <ul class="menu">
+      <li><a href="index.html">Home</a></li>
+      <li><a class="active" href="products.html">Products</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="admin.html">Admin</a></li>
+    </ul>
+
+    <div class="search-cart">
+      <div class="search-box">
+        <input id="searchInput" onkeyup="searchProduct()" placeholder="Cari makanan favorit..." />
+        <button aria-label="Search"><i class="fa fa-search"></i></button>
+      </div>
+      <div class="cart" onclick="toggleCart()">
+        <i class="fa fa-shopping-cart"></i>
+        <span id="cartCount">0</span>
+      </div>
+    </div>
+  </nav>
+
+  <section class="products">
+    <h1>Produk Kami</h1>
+
+    <div class="product-container" id="productContainer">
+      <!-- product cards (static, bisa diganti/extend) -->
+      <div class="product-card">
+        <img src="images/goguma_cheese.jpg" alt="Goguma Cheese" />
+        <h3>Goguma Cheese</h3>
+        <p>Roti isi ubi ungu premium dengan lelehan keju creamy.</p>
+        <h4>Rp 25.000</h4>
+        <button onclick="addToCart('Goguma Cheese', 25000)">Tambah ke Keranjang</button>
+      </div>
+
+      <div class="product-card">
+        <img src="images/goguma_ori.jpg" alt="Goguma Ori" />
+        <h3>Goguma Ori</h3>
+        <p>Kelezatan klasik ubi ungu tanpa topping. Manis alami dan lembut.</p>
+        <h4>Rp 20.000</h4>
+        <button onclick="addToCart('Goguma Ori', 20000)">Tambah ke Keranjang</button>
+      </div>
+
+      <div class="product-card">
+        <img src="images/goguma_crispy.jpg" alt="Goguma Crispy" />
+        <h3>Goguma Crispy</h3>
+        <p>Perpaduan crispy di luar dan lembut di dalam. Bikin nagih!</p>
+        <h4>Rp 18.000</h4>
+        <button onclick="addToCart('Goguma Crispy', 18000)">Tambah ke Keranjang</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="modal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-labelledby="cartTitle">
+      <span class="close-btn" onclick="toggleCart()">&times;</span>
+      <h2 id="cartTitle">Keranjang Belanja</h2>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-total" id="cartTotal">Total: Rp 0</div>
+      <button class="checkout-btn" onclick="goToCheckout()">Checkout</button>
+    </div>
+  </div>
+
+  <footer>
+    <div style="font-weight:700;color:#ff66a3">GOGUMA</div>
+    <div style="margin-top:6px;font-size:.95rem;color:#ddd">© 2025 GOGUMA Premium Food Store</div>
+  </footer>
+
+  <script>
+    // Produk bisa juga diambil dari file/data; disini cukup array cart runtime
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    // update count on load
+    document.getElementById('cartCount').innerText = cart.length;
+
+    function addToCart(name, price){
+      cart.push({name, price});
+      localStorage.setItem('cart', JSON.stringify(cart));
+      document.getElementById('cartCount').innerText = cart.length;
+      updateCartModal();
+      alert(name + " berhasil ditambahkan ke keranjang!");
+    }
+
+    function toggleCart(){
+      const modal = document.getElementById('cartModal');
+      modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+      updateCartModal();
+    }
+
+    function updateCartModal(){
+      const list = document.getElementById('cartItems');
+      const totalEl = document.getElementById('cartTotal');
+      list.innerHTML = '';
+      let total = 0;
+      cart.forEach((it, idx) => {
+        total += it.price;
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `<span>${it.name}</span><span>Rp ${it.price.toLocaleString('id-ID')}</span>`;
+        list.appendChild(div);
+      });
+      totalEl.innerText = 'Total: Rp ' + total.toLocaleString('id-ID');
+    }
+
+    function goToCheckout(){
+      if(cart.length === 0){ alert('Keranjang masih kosong!'); return; }
+      // Simpan cart saat ini (dipakai oleh checkout.html)
+      localStorage.setItem('cart', JSON.stringify(cart));
+      window.location.href = 'checkout.html';
+    }
+
+    function searchProduct(){
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const cards = document.getElementsByClassName('product-card');
+      for(let i=0;i<cards.length;i++){
+        const title = cards[i].querySelector('h3').innerText.toLowerCase();
+        cards[i].style.display = title.includes(q) ? 'block' : 'none';
+      }
+    }
+
+    // Close modal saat klik di luar konten
+    window.addEventListener('click', (e) => {
+      const modal = document.getElementById('cartModal');
+      if(e.target === modal) modal.style.display = 'none';
+    });
+
+    // initial render cart items (if we loaded from localStorage)
+    updateCartModal();
+  </script>
+</body>
+</html>
